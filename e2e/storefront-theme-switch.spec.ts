@@ -34,13 +34,18 @@ async function open(page: Page, path = '/') {
 const contrast = (page: Page, fg: string, bg: string, under = 'rgb(255, 255, 255)') =>
   page.evaluate(
     ([f, b, u]) => {
+      // Canvas normaliza qualquer cor CSS (rgb, rgba, color(srgb ...) de color-mix) para RGBA.
+      const ctx = Object.assign(document.createElement('canvas'), {
+        width: 1,
+        height: 1,
+      }).getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D
       const parse = (v: string) => {
-        const m = v.match(/rgba?\(([^)]+)\)/)
-        const [r, g, bl, a = 1] = (m?.[1] ?? '0,0,0')
-          .split(/[ ,/]+/)
-          .filter(Boolean)
-          .map(Number)
-        return { r, g, b: bl, a }
+        ctx.clearRect(0, 0, 1, 1)
+        ctx.fillStyle = '#000'
+        ctx.fillStyle = v
+        ctx.fillRect(0, 0, 1, 1)
+        const [r, g, bl, a] = ctx.getImageData(0, 0, 1, 1).data
+        return { r, g, b: bl, a: v === 'rgba(0, 0, 0, 0)' || v === 'transparent' ? 0 : a / 255 }
       }
       const over = (top: ReturnType<typeof parse>, base: ReturnType<typeof parse>) => ({
         r: top.r * top.a + base.r * (1 - top.a),
@@ -186,12 +191,16 @@ for (const width of [320, 390, 768, 1440]) {
         const pageBg = await page
           .locator('#topo')
           .evaluate((n) => getComputedStyle(n).backgroundColor)
+        // Estados de hover/ativa são translúcidos: o fundo real é o do menu, não o da página.
+        const menuBg = await page
+          .getByRole('menu')
+          .evaluate((n) => getComputedStyle(n).backgroundColor)
         // Estado atual: texto/ícone e fundo da opção selecionada.
         const pressed = await option(page, mode).evaluate((n) => {
           const s = getComputedStyle(n)
           return { color: s.color, bg: s.backgroundColor }
         })
-        expect(await contrast(page, pressed.color, pressed.bg, pageBg)).toBeGreaterThanOrEqual(4.5)
+        expect(await contrast(page, pressed.color, pressed.bg, menuBg)).toBeGreaterThanOrEqual(4.5)
         // Inativo e com hover.
         const idle = option(page, 'Sistema')
         const idleStyle = await idle.evaluate((n) => getComputedStyle(n).color)
@@ -203,7 +212,7 @@ for (const width of [320, 390, 768, 1440]) {
           return { color: s.color, bg: s.backgroundColor }
         })
         expect(hover.bg).not.toBe('rgba(0, 0, 0, 0)')
-        expect(await contrast(page, hover.color, hover.bg, pageBg)).toBeGreaterThanOrEqual(4.5)
+        expect(await contrast(page, hover.color, hover.bg, menuBg)).toBeGreaterThanOrEqual(4.5)
         await page.keyboard.press('Escape')
       }
     })

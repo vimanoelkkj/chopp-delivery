@@ -1,6 +1,9 @@
 .fab {
   position: fixed;
-  right: max(var(--gutter, 1rem), env(safe-area-inset-right));
+  right: calc(
+    max(var(--gutter, 1rem), env(safe-area-inset-right)) +
+    var(--cart-scrollbar-gap, 0px)
+  );
   bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 15;
   display: grid;
@@ -15,6 +18,17 @@
   color: var(--on-accent, var(--color-black));
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
   cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+
+.fab:active {
+  transform: scale(0.94);
+}
+
+/* O mesmo ponto visual passa a ser o painel; o FAB original só volta ao fim da saída. */
+.fab[data-panel-open='true'] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .fab:hover {
@@ -24,6 +38,16 @@
 .fab:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab {
+    transition: none;
+  }
+
+  .fab:active {
+    transform: none;
+  }
 }
 
 .count {

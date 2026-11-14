@@ -13,6 +13,8 @@ export function CartFab() {
       className={styles.fab}
       aria-label={label}
       aria-haspopup="dialog"
+      aria-expanded={cart.panelOpen}
+      data-panel-open={cart.panelOpen}
       data-testid="cart-fab"
       onClick={cart.openPanel}
     >

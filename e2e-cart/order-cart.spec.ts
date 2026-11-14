@@ -254,6 +254,9 @@ for (const width of [320, 390, 768, 1440]) {
     await fab(page).click()
     const dialog = panel(page)
     await expect(dialog).toBeVisible()
+    await dialog.evaluate(async (d) => {
+      await Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished))
+    })
     expect(await noOverflow(page)).toBe(true)
     const box = (await dialog.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 }
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
@@ -262,7 +265,7 @@ for (const width of [320, 390, 768, 1440]) {
       const fabBox = (await fab(page).boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 }
       expect(box.width).toBeLessThanOrEqual(24 * 16 + 1)
       expect(box.y + box.height).toBeLessThanOrEqual(fabBox.y)
-      expect(box.x + box.width).toBeGreaterThanOrEqual(width - 40)
+      expect(Math.abs(box.x + box.width - (fabBox.x + fabBox.width))).toBeLessThanOrEqual(1)
     } else expect(Math.round(box.y + box.height)).toBe(900) // painel inferior
     await page.screenshot({ path: `test-results/cart-${width}.png` })
   })

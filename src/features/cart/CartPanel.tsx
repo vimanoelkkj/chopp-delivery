@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CommercialPreviewContext } from '@/features/contact/CommercialPreviewContext'
 import { contact } from '@/features/contact/config'
 import { WhatsAppNumberContext } from '@/features/contact/WhatsAppNumberContext'
@@ -12,6 +12,7 @@ import styles from './CartPanel.module.css'
 import { type CartLine, cartSignature, lineKey, lineSubtotalCents } from './cart'
 import { buildCartMessage } from './message'
 import { reconcileCart } from './reconcile'
+import { lockCartScroll } from './scrollLock'
 
 /** Uma conferência vale por este tempo; depois, o envio é bloqueado até nova conferência. */
 const FRESH_MS = 60_000
@@ -23,11 +24,11 @@ type Check =
 
 /** Devolve o foco a um elemento válido quando o que abriu o painel não existe mais (ex.: FAB). */
 function restoreFocus(opener: HTMLElement | null) {
-  if (opener?.isConnected) return opener.focus()
+  if (opener?.isConnected) return opener.focus({ preventScroll: true })
   const target = document.getElementById('chopes') ?? document.getElementById('conteudo')
   if (!target) return
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
-  target.focus({ preventScroll: false })
+  target.focus({ preventScroll: true })
 }
 
 export function CartPanel() {
@@ -35,6 +36,11 @@ export function CartPanel() {
   const preview = useContext(CommercialPreviewContext)
   const published = useContext(WhatsAppNumberContext)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const scrollRef = useRef<HTMLElement>(null)
+  const panelMotion = useRef<Animation | null>(null)
+  const contentMotion = useRef<Animation | null>(null)
+  const closing = useRef(false)
+  const closeTimer = useRef<number | undefined>(undefined)
   const [check, setCheck] = useState<Check>({ status: 'checking' })
   const requestRef = useRef(0)
   const lastDone = useRef<Extract<Check, { status: 'done' }> | null>(null)
@@ -43,6 +49,27 @@ export function CartPanel() {
   linesRef.current = lines
   const signature = cartSignature(lines)
   const closePanel = cart?.closePanel
+
+  const requestClose = useCallback(() => {
+    const dialog = dialogRef.current
+    if (!dialog || closing.current) return
+    closing.current = true
+    dialog.dataset.closing = 'true'
+    const motion = panelMotion.current
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !motion) {
+      closePanel?.()
+      return
+    }
+    // Inverte a posição atual, inclusive se a entrada ainda estiver em andamento.
+    motion.reverse()
+    contentMotion.current?.reverse()
+    const backdrop = new Promise<void>((resolve) => {
+      closeTimer.current = window.setTimeout(resolve, 180)
+    })
+    void Promise.all([motion.finished.catch(() => {}), backdrop]).then(() => {
+      if (dialog.isConnected) closePanel?.()
+    })
+  }, [closePanel])
 
   const revalidate = useCallback(async () => {
     const id = ++requestRef.current
@@ -57,19 +84,74 @@ export function CartPanel() {
     }
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    if (!dialog || !scrollRef.current) return
+    const opener =
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : document.getElementById('pedido-flutuante')
+    const unlockScroll = lockCartScroll(scrollRef.current)
     if (typeof dialog.showModal === 'function') dialog.showModal()
     else dialog.setAttribute('open', '')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!reduced.matches && typeof dialog.animate === 'function') {
+      const panel = dialog.getBoundingClientRect()
+      const fabElement = document.getElementById('pedido-flutuante')
+      const fab = fabElement?.getBoundingClientRect()
+      const desktop = window.matchMedia('(min-width: 48rem)').matches && fab && fabElement
+      const from = desktop
+        ? `translate(${fab.x + fab.width / 2 - panel.x - panel.width / 2}px, ${fab.y + fab.height / 2 - panel.y - panel.height / 2}px) scale(${fab.width / panel.width}, ${fab.height / panel.height})`
+        : 'translateY(100%)'
+      panelMotion.current = dialog.animate(
+        [
+          {
+            transform: from,
+            opacity: desktop ? 1 : 0,
+            borderRadius: desktop ? '50%' : getComputedStyle(dialog).borderRadius,
+            backgroundColor: desktop
+              ? getComputedStyle(fabElement).backgroundColor
+              : getComputedStyle(dialog).backgroundColor,
+          },
+          {
+            transform: 'none',
+            opacity: 1,
+            borderRadius: getComputedStyle(dialog).borderRadius,
+            backgroundColor: getComputedStyle(dialog).backgroundColor,
+          },
+        ],
+        { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+      )
+      contentMotion.current =
+        dialog.firstElementChild?.animate(
+          [
+            { transform: 'translateY(4px)', opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 120, delay: 60, easing: 'ease-out', fill: 'both' },
+        ) ?? null
+    }
+    const onReduced = () => {
+      if (!reduced.matches) return
+      panelMotion.current?.cancel()
+      contentMotion.current?.cancel()
+      panelMotion.current = null
+      contentMotion.current = null
+      if (closing.current) closePanel?.()
+    }
+    reduced.addEventListener('change', onReduced)
     void revalidate()
     return () => {
+      reduced.removeEventListener('change', onReduced)
+      window.clearTimeout(closeTimer.current)
+      panelMotion.current?.cancel()
+      contentMotion.current?.cancel()
       requestRef.current++ // descarta respostas em andamento
       dialog.close?.()
       restoreFocus(opener)
+      unlockScroll()
     }
-  }, [revalidate])
+  }, [revalidate, closePanel])
 
   const done = check.status === 'done' ? check : null
   if (done) lastDone.current = done
@@ -128,10 +210,10 @@ export function CartPanel() {
       data-testid="cart-panel"
       onCancel={(event) => {
         event.preventDefault()
-        closePanel?.()
+        requestClose()
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) closePanel?.()
+        if (event.target === event.currentTarget) requestClose()
       }}
     >
       <div className={styles.sheet}>
@@ -139,7 +221,7 @@ export function CartPanel() {
           <h2 id="meu-pedido-titulo" className={styles.title}>
             Meu pedido
           </h2>
-          <button type="button" className={styles.close} onClick={closePanel} aria-label="Fechar">
+          <button type="button" className={styles.close} onClick={requestClose} aria-label="Fechar">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
               <path
                 d="M6 6l12 12M18 6L6 18"
@@ -152,7 +234,13 @@ export function CartPanel() {
           </button>
         </header>
 
-        <div className={styles.body}>
+        <section
+          ref={scrollRef}
+          className={styles.body}
+          aria-label="Produtos do pedido"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: região rolável precisa de foco para PageUp/PageDown
+          tabIndex={0}
+        >
           {lines.length === 0 ? (
             <p className={styles.empty}>Seu pedido está vazio.</p>
           ) : (
@@ -238,7 +326,7 @@ export function CartPanel() {
               </button>
             </div>
           ) : null}
-        </div>
+        </section>
 
         <footer className={styles.footer}>
           <p className={styles.totalRow}>
@@ -262,7 +350,7 @@ export function CartPanel() {
               Enviar pedido pelo WhatsApp
             </button>
           )}
-          <button type="button" className={styles.link} onClick={closePanel}>
+          <button type="button" className={styles.link} onClick={requestClose}>
             Continuar comprando
           </button>
           {lines.length > 0 ? (

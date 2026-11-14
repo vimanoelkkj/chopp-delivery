@@ -34,6 +34,7 @@
   right: 0;
   z-index: 20;
   display: grid;
+  gap: 0.25rem;
   width: 10rem;
   padding: 0.25rem;
   border-radius: var(--radius-control);
@@ -56,19 +57,32 @@
 
 .trigger:hover,
 .option:hover {
-  background: var(--bg-elevated);
+  /* Véu da cor do texto: escurece no tema claro e clareia no escuro, sem estourar o fundo. */
+  background: color-mix(in srgb, var(--color-bone) 10%, transparent);
   color: var(--color-bone);
 }
 
+/* Ativa: barra de acento, peso e marca de seleção; não depende só de cor de fundo. */
 .option[aria-checked='true'] {
-  background: var(--bg-elevated);
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--color-bone) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent-text);
+  color: var(--color-bone);
+  font-weight: 700;
 }
 
-.trigger:focus-visible,
-.option:focus-visible {
+.option[aria-checked='true']:hover {
+  background: color-mix(in srgb, var(--color-bone) 14%, transparent);
+}
+
+.trigger:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* Foco do item: anel interno, para não ser cortado pelo menu nem confundir com hover/ativa. */
+.option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

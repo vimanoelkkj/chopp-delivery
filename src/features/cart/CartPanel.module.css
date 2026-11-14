@@ -18,12 +18,36 @@
 
 .dialog::backdrop {
   background: rgb(0 0 0 / 0.55);
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+
+@starting-style {
+  .dialog::backdrop {
+    opacity: 0;
+  }
+}
+
+.dialog[data-closing='true']::backdrop {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog::backdrop {
+    transition: none;
+  }
 }
 
 .sheet {
   display: flex;
   flex-direction: column;
-  max-height: 85dvh;
+  max-height: calc(85dvh - 1px);
+  min-height: 0;
+}
+
+.header,
+.footer {
+  flex-shrink: 0;
 }
 
 .header {
@@ -105,7 +129,13 @@
   min-height: 0;
   padding: 0.5rem var(--gutter, 1rem);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+}
+
+.body:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
 }
 
 .list {
@@ -149,6 +179,8 @@
   display: grid;
   place-items: center;
   align-self: start;
+  /* Coluna 2 tem largura do subtotal; ancorar à direita impede a lixeira de andar. */
+  justify-self: end;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -245,7 +277,8 @@
 /* Desktop: cartão flutuante ancorado acima do FAB, com fundo esmaecido atrás. */
 @media (min-width: 48rem) {
   .dialog {
-    inset: auto max(var(--gutter, 1rem), env(safe-area-inset-right))
+    inset: auto
+      calc(max(var(--gutter, 1rem), env(safe-area-inset-right)) + var(--cart-scrollbar-gap, 0px))
       calc(max(1rem, env(safe-area-inset-bottom)) + 56px + 0.75rem) auto;
     width: min(24rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 8rem);
@@ -255,6 +288,56 @@
   }
 
   .sheet {
-    max-height: calc(100dvh - 8rem);
+    max-height: calc(100dvh - 8rem - 2px);
+  }
+}
+
+/* Em paisagem/baixa altura, preserva espaço rolável entre cabeçalho e ações. */
+@media (max-height: 36rem) {
+  .dialog {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .sheet {
+    max-height: calc(100dvh - 1rem - 2px);
+  }
+
+  .header {
+    padding-block: 0.5rem;
+  }
+
+  .footer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 0.5rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .totalValue {
+    font-size: 1.25rem;
+  }
+
+  .link,
+  .linkMuted {
+    font-size: 0.875rem;
+  }
+
+  .totalRow,
+  .freight,
+  .hint,
+  .footer > .primary {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 36rem) {
+  .dialog {
+    bottom: 0.5rem;
   }
 }

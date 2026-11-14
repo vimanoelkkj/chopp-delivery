@@ -61,7 +61,7 @@ export function StorefrontThemeSwitcher({ onOpen }: { onOpen?: () => void } = {}
 
   useEffect(() => {
     if (!open) return
-    items.current[initialFocus.current]?.focus()
+    items.current[initialFocus.current]?.focus({ preventScroll: true })
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false)
     }
@@ -78,7 +78,8 @@ export function StorefrontThemeSwitcher({ onOpen }: { onOpen?: () => void } = {}
   }
   const close = () => {
     setOpen(false)
-    trigger.current?.focus()
+    // O botão tem id e `.page [id]` aplica scroll-margin do header: sem isso a página rola ~75 px.
+    trigger.current?.focus({ preventScroll: true })
   }
 
   return (
