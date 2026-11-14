@@ -20,7 +20,7 @@ type OrderActionsProps = {
 }
 
 /**
- * "Adicionar ao pedido" (principal) e "Pedir somente este produto" (secundário, WhatsApp direto).
+ * "Adicionar ao pedido" (principal) e "Pedir só este pelo WhatsApp" (secundário).
  * Fora de um CartProvider, só existe o botão direto de antes.
  */
 export function OrderActions({
@@ -54,12 +54,51 @@ export function OrderActions({
   return (
     <div className={[styles.actions, className].filter(Boolean).join(' ')}>
       <Button variant="gold" className={styles.add} disabled={preview} onClick={add}>
-        Adicionar ao pedido
-        <span className="visually-hidden">{` ${subject}`}</span>
+        <svg
+          className={styles.glyph}
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2M9 20.5h.01M17 20.5h.01"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span>
+          Adicionar ao pedido
+          <span className="visually-hidden">{` ${subject}`}</span>
+        </span>
       </Button>
       <WhatsAppButton customText={directMessage} variant="outline" className={styles.direct}>
-        Pedir somente este produto
-        <span className="visually-hidden">{` ${subject}`}</span>
+        <span>
+          Pedir só este pelo{' '}
+          <span className={styles.external}>
+            WhatsApp
+            <svg
+              className={styles.glyph}
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+            </svg>
+          </span>
+          <span className="visually-hidden">{` ${subject}`}</span>
+        </span>
       </WhatsAppButton>
       <span className={styles.added} role="status">
         {added ? 'Adicionado ao pedido.' : ''}

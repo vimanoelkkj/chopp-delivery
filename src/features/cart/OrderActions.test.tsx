@@ -36,8 +36,12 @@ describe('OrderActions', () => {
   it('com carrinho: botão principal e link secundário de pedido direto', () => {
     const html = render(true)
     expect(html).toContain('Adicionar ao pedido')
-    expect(html).toContain('Pedir somente este produto')
+    expect(html).toContain('Pedir só este pelo ')
+    expect(html).toContain('WhatsApp')
     expect(html).toContain('https://wa.me/5531900000000?text=')
+    expect(html).toContain('target="_blank"')
+    expect(html).toContain('rel="noopener noreferrer"')
+    expect(html.match(/<svg[^>]*aria-hidden="true"/g)).toHaveLength(2)
   })
   it('sem carrinho: mantém só o pedido direto anterior', () => {
     const html = render(false)

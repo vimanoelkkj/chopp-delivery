@@ -71,7 +71,7 @@ test('adiciona produtos, agrupa variantes iguais e mantém o pedido direto', asy
 
   // Pedido direto continua disponível como link do WhatsApp com a mensagem do produto.
   const direct = page.getByRole('link', {
-    name: /Pedir somente este produto Brahma, barril de 30 litros/,
+    name: /Pedir só este pelo WhatsApp Brahma, barril de 30 litros/,
   })
   const href = (await direct.getAttribute('href')) ?? ''
   expect(href).toMatch(/^https:\/\/wa\.me\/\d+\?text=/)

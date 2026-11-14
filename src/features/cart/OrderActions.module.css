@@ -8,17 +8,40 @@
 
 .add {
   width: 100%;
+  gap: 0.5rem;
+}
+
+.glyph {
+  flex: none;
 }
 
 /* Link secundário: texto sublinhado, sem caixa de botão, mas com alvo de toque de 44 px. */
-.direct {
+.actions .direct {
+  display: block;
   min-height: 44px;
-  padding: 0 0.5rem;
+  padding: 0.5rem;
+  text-align: center;
+  background: transparent;
   border-color: transparent;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.external {
+  white-space: nowrap;
+}
+
+.external .glyph {
+  display: inline-block;
+  margin-inline-start: 0.375rem;
+  vertical-align: -0.125em;
+}
+
+.actions .direct:hover {
+  background: transparent;
+  border-color: transparent;
 }
 
 .added {
