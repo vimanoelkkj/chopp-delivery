@@ -68,7 +68,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--color-gold-soft);
+  color: var(--price-ink, var(--color-gold-soft));
 }
 
 .priceSub {

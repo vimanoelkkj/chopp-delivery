@@ -9,6 +9,9 @@ const phrases = [
   'Instalação inclusa',
 ]
 
+/** Mensagens em destaque (cor de ênfase do tema); as demais usam o texto padrão. */
+const HIGHLIGHTED = new Set(['100% Delivery', 'Chope gelado'])
+
 /** Cada metade da pista precisa cobrir a tela toda; as cópias extras são só decorativas. */
 const COPIES = 5
 
@@ -23,7 +26,9 @@ function Row({ hidden, items }: { hidden?: boolean; items: string[] }) {
           return (
             <li
               key={`${phrase}-${occurrence}`}
-              className={styles.item}
+              className={
+                HIGHLIGHTED.has(phrase) ? `${styles.item} ${styles.highlight}` : styles.item
+              }
               aria-hidden={copy > 0 || undefined}
             >
               {phrase}

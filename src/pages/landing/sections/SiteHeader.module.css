@@ -1,5 +1,5 @@
 .deliveryPill {
-  background: var(--bg-elevated);
+  background: var(--bg-dark);
   border-bottom: 1px solid var(--surface-card);
   padding: 0.45rem 1rem;
   text-align: center;

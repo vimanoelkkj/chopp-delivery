@@ -255,57 +255,21 @@ test('FAQ de pagamento não afirma formas nem taxas sem confirmação', async ({
   await expect(panel).not.toContainText(/%|pix|crédito|débito/i)
 })
 
-test.describe('CTA fixo no celular', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
-
-  test('some enquanto o CTA do Hero está à vista, aparece depois e some no CTA final', async ({
-    page,
-  }) => {
+/** Decisão de produto: sem barra fixa de WhatsApp. O CTA do Hero e o de contato bastam. */
+for (const width of [320, 390, 768, 1440])
+  test(`não há barra fixa de WhatsApp em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
     await openLanding(page)
-    const bar = page.getByTestId('sticky-cta')
-    await expect(bar).toHaveAttribute('data-visible', 'false')
-    await expect(bar.getByRole('button')).toBeHidden()
-
+    await expect(page.locator('#whatsapp-flutuante')).toHaveCount(0)
+    await expect(page.getByTestId('sticky-cta')).toHaveCount(0)
     await page.locator('#barris').scrollIntoViewIfNeeded()
-    await expect(bar).toHaveAttribute('data-visible', 'true')
-    await expect(bar.getByRole('button', { name: 'Pedir no WhatsApp' })).toBeVisible()
-
-    await page.locator('#contato').getByRole('button').scrollIntoViewIfNeeded()
-    await expect(bar).toHaveAttribute('data-visible', 'false')
+    await expect(page.locator('#whatsapp-flutuante')).toHaveCount(0)
+    // os CTAs que permanecem: Hero e contato
+    await expect(
+      page.locator('#topo main').getByRole('button', { name: 'Pedir no WhatsApp' }).first(),
+    ).toBeAttached()
+    await expect(page.locator('#contato').getByRole('button').first()).toBeAttached()
   })
-
-  test('não cobre conteúdo: o fim da página deixa espaço para a barra', async ({ page }) => {
-    await openLanding(page)
-    const padding = await page
-      .locator('#topo')
-      .evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingBottom))
-    expect(padding).toBeGreaterThanOrEqual(72)
-  })
-
-  test('escondido, não entra na ordem de foco do teclado', async ({ page }) => {
-    await openLanding(page)
-    await expect(page.getByTestId('sticky-cta')).toHaveAttribute('inert', '')
-    const reached: string[] = []
-    for (let i = 0; i < 8; i++) {
-      await page.keyboard.press('Tab')
-      reached.push(
-        await page.evaluate(() =>
-          (document.activeElement as HTMLElement | null)?.closest('[data-testid=sticky-cta]')
-            ? 'sticky'
-            : 'outro',
-        ),
-      )
-    }
-    expect(reached).not.toContain('sticky')
-  })
-})
-
-test('no desktop o CTA fixo nunca aparece', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await openLanding(page)
-  await page.locator('#barris').scrollIntoViewIfNeeded()
-  await expect(page.getByTestId('sticky-cta')).toBeHidden()
-})
 
 test('teclado: o link de pular conteúdo recebe o foco com contorno visível', async ({ page }) => {
   await openLanding(page)
@@ -320,7 +284,7 @@ test('teclado: o link de pular conteúdo recebe o foco com contorno visível', a
 test.describe('movimento reduzido', () => {
   test.use({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
 
-  test('a faixa em movimento para e a barra fixa não anima', async ({ page }) => {
+  test('a faixa em movimento para e a rolagem não é suave', async ({ page }) => {
     await openLanding(page)
     const animated = await page.evaluate(
       () =>
@@ -329,10 +293,6 @@ test.describe('movimento reduzido', () => {
         ).length,
     )
     expect(animated).toBe(0)
-    const transition = await page
-      .getByTestId('sticky-cta')
-      .evaluate((el) => getComputedStyle(el).transitionDuration)
-    expect(transition).toBe('0s')
     const behavior = await page.evaluate(
       () => getComputedStyle(document.documentElement).scrollBehavior,
     )

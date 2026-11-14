@@ -1,6 +1,7 @@
 .ticker {
   overflow: hidden;
-  background: var(--bg-elevated);
+  /* Única faixa com fundo próprio (cor de card); as demais seções seguem o fundo contínuo. */
+  background: var(--surface-card);
   color: var(--text-offwhite);
   border-block: 1px solid var(--border-subtle);
 }
@@ -24,15 +25,21 @@
   padding: 0.75rem 0;
   font-family: var(--font-display);
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.3;
   white-space: nowrap;
 }
 
+.highlight {
+  color: var(--accent-text);
+}
+
+/* Separador discreto: a cor de ênfase do tema (marrom no claro, dourado no escuro) esmaecida. */
 .item::after {
   content: '·';
-  padding-inline: 1.25rem;
+  padding-inline: 1.5rem;
+  color: color-mix(in srgb, var(--accent-text) 65%, transparent);
 }
 
 @keyframes slide {
@@ -48,7 +55,7 @@
   }
 
   .item::after {
-    padding-inline: 1.75rem;
+    padding-inline: 2.25rem;
   }
 }
 

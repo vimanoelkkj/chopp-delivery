@@ -1,5 +1,5 @@
 .section {
-  background: var(--surface-deep, #0c120f);
+  background: var(--bg-dark);
   border-bottom: 1px solid var(--border-subtle);
 }
 

@@ -1,6 +1,6 @@
 .section {
   border-top: 1px solid var(--color-line);
-  background: var(--surface-closing, var(--color-black));
+  background: var(--bg-dark);
 }
 
 .inner {

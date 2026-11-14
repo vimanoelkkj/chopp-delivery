@@ -454,13 +454,30 @@
   color: var(--color-muted);
 }
 
+/*
+ * No celular as setas ficam juntas, no centro, com o status acima. Nas bordas, o FAB do carrinho
+ * (56 px, fixo no canto inferior direito) cobriria o "Próximo" (44 px) e interceptaria o toque.
+ */
+@media (max-width: 47.99rem) {
+  .controls {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .status {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+
 .statusName {
   color: var(--text-offwhite);
   font-weight: 600;
 }
 
 .statusIndex {
-  color: var(--color-gold-soft);
+  color: var(--accent-text, var(--color-gold-soft));
   font-weight: 700;
 }
 

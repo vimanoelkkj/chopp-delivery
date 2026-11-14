@@ -77,14 +77,14 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--color-gold-soft);
+  color: var(--price-ink, var(--color-gold-soft));
 }
 
 /* "Menor valor" é texto, não só cor: a informação não depende de enxergar o verde. */
 .lowest {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent-text);
+  color: var(--ok-ink, var(--accent-text));
 }
 
 .unavailable {

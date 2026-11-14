@@ -2,17 +2,15 @@ import { useRef } from 'react'
 import { BarrelCarousel3D } from '@/features/catalog/BarrelCarousel3D'
 import { WhatsAppButton } from '@/features/contact/WhatsAppButton'
 import { SiteHeader } from '@/pages/landing/sections/SiteHeader'
-import { StickyCta } from '@/pages/landing/sections/StickyCta'
 import { formatBRL } from '@/shared/lib/format'
 import { Container } from '@/shared/ui/Container'
 import styles from './ProtoA.module.css'
-import { ProtoLower, ProtoSwitcher, useProtoCatalog, useStickyVisibility } from './ProtoShared'
+import { ProtoLower, ProtoSwitcher, useProtoCatalog } from './ProtoShared'
 
 /** Proposta A: Conceito C refinado. Mesma identidade, Hero compacto e carrossel com card dominante. */
 export function ProtoA() {
   const { state, retry, chopes, minPrice } = useProtoCatalog()
-  const heroCta = useRef<HTMLDivElement>(null)
-  const { finalCtaRef, stickyVisible } = useStickyVisibility(heroCta)
+  const finalCtaRef = useRef<HTMLDivElement>(null)
 
   return (
     <div id="topo" className={styles.page}>
@@ -47,7 +45,7 @@ export function ProtoA() {
               )}
             </div>
 
-            <div className={styles.actions} ref={heroCta}>
+            <div className={styles.actions}>
               <WhatsAppButton message="order" size="lg" fullWidth>
                 Pedir no WhatsApp
               </WhatsAppButton>
@@ -81,7 +79,6 @@ export function ProtoA() {
         <ProtoLower state={state} retry={retry} finalCtaRef={finalCtaRef} />
       </main>
       <ProtoSwitcher current="a" />
-      <StickyCta visible={stickyVisible} />
     </div>
   )
 }

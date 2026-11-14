@@ -48,5 +48,5 @@
   min-height: 1.1rem;
   font-size: 0.8125rem;
   text-align: center;
-  color: var(--accent-text, var(--color-gold));
+  color: var(--ok-ink, var(--color-gold));
 }

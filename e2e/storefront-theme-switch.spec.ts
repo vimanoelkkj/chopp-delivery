@@ -295,7 +295,7 @@ for (const width of [320, 390, 768, 1440]) {
       expect(await page.locator('[data-admin]').getAttribute('data-color-mode')).toBe('light')
       const frame = page.frameLocator('iframe[title="Rascunho CMS v2"]')
       await expect(frame.locator('#topo')).toHaveAttribute('data-color-mode', 'light')
-      await expect(frame.locator('#topo')).toHaveCSS('background-color', 'rgb(250, 245, 234)')
+      await expect(frame.locator('#topo')).toHaveCSS('background-color', 'rgb(244, 233, 212)')
       await expect(frame.getByRole('group', { name: 'Tema da página' })).toHaveCount(0)
       await page.goto('/')
       await expect(page.locator('#topo')).toHaveAttribute('data-color-mode', 'dark')

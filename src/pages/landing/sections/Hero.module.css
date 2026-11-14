@@ -1,5 +1,5 @@
 .hero {
-  background: var(--bg-elevated);
+  background: var(--bg-dark);
   position: relative;
   overflow: hidden;
 }

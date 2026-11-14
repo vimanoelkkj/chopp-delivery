@@ -249,7 +249,7 @@ for (const width of [320, 390, 768, 1440]) {
     await add(page, 'Dronken', 30)
     await add(page, 'Brahma', 30)
     expect(await noOverflow(page)).toBe(true)
-    await expect(page.getByTestId('sticky-cta')).toHaveAttribute('data-visible', 'false')
+    await expect(page.locator('#whatsapp-flutuante')).toHaveCount(0) // sem barra fixa de WhatsApp
 
     await fab(page).click()
     const dialog = panel(page)

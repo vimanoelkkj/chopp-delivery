@@ -61,7 +61,7 @@
 }
 
 .total strong {
-  color: var(--color-gold-soft);
+  color: var(--price-ink, var(--color-gold-soft));
 }
 
 /* Mobile: "Qtd." sobre o número identifica o valor do meio; o total ganha peso e legibilidade. */

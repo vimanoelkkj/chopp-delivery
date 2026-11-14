@@ -41,12 +41,13 @@
   --surface-inset: var(--theme-inset);
   --surface-closing: var(--theme-surface-soft);
   --on-accent: var(--theme-on-action);
+  --action-border: var(--theme-action-border, transparent);
   --accent-border: var(--theme-accent-border);
   --numeral-ink: var(--theme-numeral);
   --header-bg: var(--theme-header);
   --ok-ink: var(--theme-success-text);
-  --accent-text: var(--theme-accent);
-  --sticky-fade: var(--theme-background);
+  --accent-text: var(--theme-highlight);
+  --price-ink: var(--theme-price);
   --shadow-panel: var(--theme-shadow);
   --shadow-hover: var(--theme-shadow-hover);
 
@@ -86,7 +87,7 @@
 
   background: var(--bg-dark);
   color: var(--text-offwhite);
-  /* Reserva o espaço da barra fixa de WhatsApp no celular. */
+  /* Reserva o espaço do FAB do carrinho (fixo na base) no celular, para ele não cobrir o rodapé. */
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   overflow-x: clip;
 }

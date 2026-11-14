@@ -94,7 +94,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-color: transparent;
+  border-color: var(--action-border, transparent);
   border-radius: 999px;
   background: var(--color-gold);
   color: var(--on-accent, var(--color-black));

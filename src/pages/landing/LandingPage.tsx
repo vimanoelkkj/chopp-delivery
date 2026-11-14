@@ -10,9 +10,7 @@ import styles from './LandingPage.module.css'
 import { ContactSection } from './sections/ContactSection'
 import { Hero } from './sections/Hero'
 import { SiteHeader } from './sections/SiteHeader'
-import { StickyCta } from './sections/StickyCta'
 import { StorefrontThemeContext, useStorefrontTheme } from './useStorefrontTheme'
-import { useVisibleOrderCta } from './useVisibleOrderCta'
 
 export function LandingPage() {
   const theme = useStorefrontTheme()
@@ -41,10 +39,8 @@ export function LandingPage() {
     ready:
       'Conteúdo publicado carregado. Imagens padrão preservadas quando a editorial não carrega.',
   }[editorial.status]
-  const mainRef = useRef<HTMLElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const [headerHeight, setHeaderHeight] = useState(0)
-  const orderCtaInView = useVisibleOrderCta(mainRef, headerHeight)
 
   useEffect(() => {
     const header = headerRef.current
@@ -84,7 +80,7 @@ export function LandingPage() {
             >
               {status}
             </p>
-            <main id="conteudo" ref={mainRef}>
+            <main id="conteudo">
               <Hero
                 state={catalogState}
                 editorial={hero?.content}
@@ -102,7 +98,6 @@ export function LandingPage() {
                 editorial={contact?.content}
               />
             </main>
-            <StickyCta visible={!orderCtaInView} />
           </CartProvider>
         </div>
       </StorefrontThemeContext>

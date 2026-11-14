@@ -3,7 +3,7 @@ import { projectPublicCmsV2 } from '../shared/cms/validation-v2'
 import { previewFixture } from '../tests/e2e-real/preview-fixture'
 
 /**
- * D4B: dark mode da vitrine (Grafite Sálvia Pastel). O modo escuro é ativado só por atributo, sem
+ * D4B: dark mode da vitrine (Midnight Lager). O modo escuro é ativado só por atributo, sem
  * persistência nem alternância; a vitrine continua clara por padrão. Servidor de fixtures
  * somente leitura (npm run preview:admin:theme).
  */
@@ -103,7 +103,7 @@ async function open(page: Page) {
 }
 
 for (const width of [390, 1440]) {
-  test.describe(`vitrine escura Grafite Sálvia Pastel a ${width}px`, () => {
+  test.describe(`vitrine escura Midnight Lager a ${width}px`, () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     })
@@ -111,12 +111,12 @@ for (const width of [390, 1440]) {
     test('a vitrine abre clara por padrão e o escuro só entra por atributo', async ({ page }) => {
       await open(page)
       await expect(page.locator('#topo')).toHaveAttribute('data-color-mode', 'light')
-      await expect(page.locator('#topo')).toHaveCSS('background-color', 'rgb(250, 245, 234)')
+      await expect(page.locator('#topo')).toHaveCSS('background-color', 'rgb(244, 233, 212)')
       await setMode(page, 'dark')
-      await expect(page.locator('#topo')).toHaveCSS('background-color', 'rgb(27, 33, 31)')
-      await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(27, 33, 31)')
+      await expect(page.locator('#topo')).toHaveCSS('background-color', 'rgb(33, 30, 26)')
+      await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(33, 30, 26)')
       await setMode(page, 'light')
-      await expect(page.locator('#topo')).toHaveCSS('background-color', 'rgb(250, 245, 234)')
+      await expect(page.locator('#topo')).toHaveCSS('background-color', 'rgb(244, 233, 212)')
       expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
     })
 
@@ -125,8 +125,8 @@ for (const width of [390, 1440]) {
     }) => {
       await open(page)
       for (const [mode, ink, action] of [
-        ['light', 'rgb(34, 40, 42)', 'rgb(246, 180, 142)'],
-        ['dark', 'rgb(34, 40, 42)', 'rgb(246, 180, 142)'],
+        ['light', 'rgb(48, 40, 32)', 'rgb(232, 173, 115)'],
+        ['dark', 'rgb(33, 30, 26)', 'rgb(217, 161, 108)'],
       ] as const) {
         await setMode(page, mode)
         const primary = page.getByText('Pedir no WhatsApp', { exact: true }).first()
@@ -145,7 +145,7 @@ for (const width of [390, 1440]) {
       expect(result.failures).toEqual([])
     })
 
-    test('tema claro permanece com os tokens e o contraste de antes', async ({ page }) => {
+    test('tema claro usa os tokens Golden Lager e mantém o contraste', async ({ page }) => {
       await open(page)
       const tokens = await page.evaluate(() => {
         const style = getComputedStyle(document.querySelector('#topo') as Element)
@@ -153,7 +153,7 @@ for (const width of [390, 1440]) {
           (name) => style.getPropertyValue(name).trim(),
         )
       })
-      expect(tokens).toEqual(['#faf5ea', '#22282a', '#f6b48e', '#22282a'])
+      expect(tokens).toEqual(['#f4e9d4', '#302820', '#e8ad73', '#302820'])
       expect((await measure(page)).failures).toEqual([])
     })
 

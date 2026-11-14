@@ -5,13 +5,12 @@ import { formatBRL } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
 import styles from './ProtoB.module.css'
-import { ProtoLower, ProtoSwitcher, useProtoCatalog, useStickyVisibility } from './ProtoShared'
+import { ProtoLower, ProtoSwitcher, useProtoCatalog } from './ProtoShared'
 
 /** Proposta B: editorial imersivo. O barril é o protagonista; menos texto e uma única ação inicial. */
 export function ProtoB() {
   const { state, retry, chopes, minPrice } = useProtoCatalog()
-  const heroCta = useRef<HTMLDivElement>(null)
-  const { finalCtaRef } = useStickyVisibility(heroCta)
+  const finalCtaRef = useRef<HTMLDivElement>(null)
 
   return (
     <div id="topo" className={styles.page}>
@@ -36,7 +35,7 @@ export function ProtoB() {
               <span>do chopp.</span>
               <span className={styles.accent}>Direto para o seu evento.</span>
             </h1>
-            <div className={styles.cta} ref={heroCta}>
+            <div className={styles.cta}>
               <Button href="#barris" size="lg">
                 Escolher meu barril{' '}
                 <span aria-hidden="true" className={styles.arrow}>

@@ -4,12 +4,11 @@ import { useRef, useState } from 'react'
 import { BarrelCarousel3D } from '@/features/catalog/BarrelCarousel3D'
 import { WhatsAppButton } from '@/features/contact/WhatsAppButton'
 import { SiteHeader } from '@/pages/landing/sections/SiteHeader'
-import { StickyCta } from '@/pages/landing/sections/StickyCta'
 import { PASTEL_THEME, useDocumentTheme } from '@/shared/lib/documentTheme'
 import { formatBRL } from '@/shared/lib/format'
 import { Container } from '@/shared/ui/Container'
 import styles from './ProtoPastel.module.css'
-import { ProtoLower, ProtoSwitcher, useProtoCatalog, useStickyVisibility } from './ProtoShared'
+import { ProtoLower, ProtoSwitcher, useProtoCatalog } from './ProtoShared'
 import {
   type Composition,
   Cutout,
@@ -30,10 +29,9 @@ import { PastelLower } from './pastelSections'
 export function ProtoPastel() {
   useDocumentTheme(PASTEL_THEME)
   const { state, retry, chopes, minPrice } = useProtoCatalog()
-  const heroCta = useRef<HTMLDivElement>(null)
+  const finalCtaRef = useRef<HTMLDivElement>(null)
   const [surface] = useState<Surface>(surfaceFromLocation)
   const [composition] = useState<Composition>(compositionFromLocation)
-  const { finalCtaRef, stickyVisible } = useStickyVisibility(heroCta)
 
   return (
     <div id="topo" className={styles.page} data-surface={surface} data-composition={composition}>
@@ -49,7 +47,7 @@ export function ProtoPastel() {
                 Barris de aço inox com chopeira elétrica regulada. Entrega e instalação em São João
                 del-Rei e região.
               </p>
-              <div className={styles.actions} ref={heroCta}>
+              <div className={styles.actions}>
                 <WhatsAppButton message="order" size="lg">
                   Pedir no WhatsApp
                 </WhatsAppButton>
@@ -152,7 +150,6 @@ export function ProtoPastel() {
         </nav>
       )}
       <ProtoSwitcher current="pastel" />
-      <StickyCta visible={stickyVisible} />
     </div>
   )
 }

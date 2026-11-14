@@ -12,7 +12,7 @@
   width: 56px;
   height: 56px;
   padding: 0;
-  border: 1px solid transparent;
+  border: 1px solid var(--action-border, transparent);
   border-radius: 50%;
   background: var(--color-gold);
   color: var(--on-accent, var(--color-black));

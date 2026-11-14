@@ -1,4 +1,4 @@
-import { type RefObject, useRef } from 'react'
+import type { RefObject } from 'react'
 import { lowestPrice } from '@/features/catalog/pricing'
 import { type CatalogState, useCatalog } from '@/features/catalog/useCatalog'
 import { AboutSection } from '@/pages/landing/sections/AboutSection'
@@ -8,7 +8,6 @@ import { FaqSection } from '@/pages/landing/sections/FaqSection'
 import { HowItWorks } from '@/pages/landing/sections/HowItWorks'
 import { PromoSection } from '@/pages/landing/sections/PromoSection'
 import { Ticker } from '@/pages/landing/sections/Ticker'
-import { useInView } from '@/shared/lib/useInView'
 
 /** Dados reais do catálogo (mesma fonte da homepage). Nenhum valor é inventado aqui. */
 export function useProtoCatalog() {
@@ -44,13 +43,6 @@ export function ProtoLower({
       <ContactSection ctaRef={finalCtaRef} />
     </>
   )
-}
-
-export function useStickyVisibility(heroCta: RefObject<HTMLElement | null>) {
-  const finalCtaRef = useRef<HTMLDivElement>(null)
-  const heroInView = useInView(heroCta)
-  const finalInView = useInView(finalCtaRef)
-  return { finalCtaRef, stickyVisible: !heroInView && !finalInView }
 }
 
 export function ProtoSwitcher({ current }: { current: 'a' | 'b' | 'pastel' }) {

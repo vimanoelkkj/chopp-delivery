@@ -28,6 +28,7 @@
 }
 
 .gold {
+  border-color: var(--action-border, transparent);
   background: var(--color-gold);
   color: var(--on-accent, var(--color-black));
 }
