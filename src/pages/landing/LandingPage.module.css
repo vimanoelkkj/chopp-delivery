@@ -9,6 +9,26 @@
  * As cores vêm da paleta semântica compartilhada em styles/themes.css.
  * Este escopo preserva os aliases legados e o ritmo visual aprovado da vitrine.
  */
+
+/* O marcador editorial existe só na página pública, não na prévia do CMS. */
+.page[data-editorial-state] {
+  --selection-background: #8b542c;
+  --selection-foreground: #fff;
+}
+
+.page[data-editorial-state][data-color-mode='dark'] {
+  --selection-background: #c58b56;
+  --selection-foreground: var(--theme-background);
+}
+
+/* Não estilizar ancestrais de campos: a herança de ::selection também alcança
+   inputs e textareas, mesmo quando eles são excluídos do seletor diretamente. */
+.page[data-editorial-state]:not(:has(input, textarea))::selection,
+.page[data-editorial-state] :not(input, textarea):not(:has(input, textarea))::selection {
+  background-color: var(--selection-background);
+  color: var(--selection-foreground);
+}
+
 .page {
   /* tokens legados */
   --color-black: var(--theme-text);
