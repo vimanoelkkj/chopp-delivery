@@ -1,5 +1,5 @@
 import type { PublicCatalog } from '../../../shared/catalog'
-import { cachacaProductName } from '../catalog/CachacaBanner'
+import { cachacaProductName } from '../catalog/presentation'
 import { type CartLine, lineKey } from './cart'
 
 export type PriceChange = { line: CartLine; fromCents: number; toCents: number }

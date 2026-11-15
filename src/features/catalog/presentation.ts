@@ -6,6 +6,11 @@ import type { Product } from './types'
 export type PublicItem = PublicCatalog['categories'][number]['items'][number]
 export type PublicVariant = PublicItem['variants'][number]
 
+/** O catálogo pode nomear a vitrine como "Temos cachaça"; no pedido fica só o produto. */
+export function cachacaProductName(title: string): string {
+  return title.trim().replace(/^temos\s+/i, '')
+}
+
 /** Colunas da tabela de comparação: o código e o volume que as identificam. */
 const TABLE_VARIANTS = [
   { code: '30', volumeMl: 30000 },

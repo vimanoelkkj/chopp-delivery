@@ -7,16 +7,14 @@ import { QuantityStepper } from '@/shared/ui/QuantityStepper'
 import type { PublicCatalog } from '../../../shared/catalog'
 import { centsToReais, reaisToCents } from '../../../shared/money'
 import styles from './CachacaBanner.module.css'
+import { cachacaProductName } from './presentation'
 import type { Cachaca } from './types'
+
+export { cachacaProductName } from './presentation'
 
 type ExpandedBottle = Pick<Cachaca, 'title' | 'description'> & {
   id?: string
   variants: PublicCatalog['categories'][number]['items'][number]['variants']
-}
-
-/** O catálogo nomeia a vitrine como "Temos cachaça"; na mensagem do pedido isso vira só o produto. */
-export function cachacaProductName(title: string): string {
-  return title.trim().replace(/^temos\s+/i, '')
 }
 
 /** Uma garrafa com seu próprio seletor de quantidade; preço ausente não permite pedir. */

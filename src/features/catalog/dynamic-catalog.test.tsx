@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { contact } from '@/features/contact/config'
 import { CatalogSection } from '@/pages/landing/sections/CatalogSection'
 import { formatBRL } from '@/shared/lib/format'
@@ -15,6 +15,23 @@ import {
 import type { CatalogState } from './useCatalog'
 
 type V = { code: string; label: string; volumeMl: number; priceCents: number | null }
+
+// Estes testes conferem a montagem das mensagens nos consumidores. A reconferência e a
+// ausência de links antecipados são exercitadas em OrderActions e nos E2E de pedido direto.
+vi.mock('@/features/cart/DirectOrder', async () => {
+  const { createElement } = await import('react')
+  const { WhatsAppButton } = await import('@/features/contact/WhatsAppButton')
+  return {
+    DirectOrder: ({
+      message,
+      children,
+    }: {
+      message: string
+      children: import('react').ReactNode
+    }) => createElement(WhatsAppButton, { customText: message, children }),
+  }
+})
+
 const std = (id: string, name: string, p30: number | null, p50: number | null): PublicItem => ({
   id,
   name,

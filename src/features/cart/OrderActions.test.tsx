@@ -33,19 +33,18 @@ const render = (withCart: boolean) =>
   )
 
 describe('OrderActions', () => {
-  it('com carrinho: botão principal e link secundário de pedido direto', () => {
+  it('com carrinho: botão principal e pedido direto sem link antes da conferência', () => {
     const html = render(true)
     expect(html).toContain('Adicionar ao pedido')
     expect(html).toContain('Pedir só este pelo ')
     expect(html).toContain('WhatsApp')
-    expect(html).toContain('https://wa.me/5531900000000?text=')
-    expect(html).toContain('target="_blank"')
-    expect(html).toContain('rel="noopener noreferrer"')
+    expect(html).not.toContain('https://wa.me/')
     expect(html.match(/<svg[^>]*aria-hidden="true"/g)).toHaveLength(2)
   })
   it('sem carrinho: mantém só o pedido direto anterior', () => {
     const html = render(false)
     expect(html).not.toContain('Adicionar ao pedido')
     expect(html).toContain('>Pedir<')
+    expect(html).not.toContain('https://wa.me/')
   })
 })

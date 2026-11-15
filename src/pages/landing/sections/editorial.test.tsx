@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { parseExpandedCatalog } from '@/features/catalog/expanded-api'
 import type { CatalogState } from '@/features/catalog/useCatalog'
 import { contact } from '@/features/contact/config'
@@ -14,6 +14,22 @@ import { Hero } from './Hero'
 import { HowItWorks } from './HowItWorks'
 import { PromoSection } from './PromoSection'
 import { Ticker } from './Ticker'
+
+// Confere o contexto entregue pelos componentes editoriais. A reconferência real e o
+// bloqueio do encaminhamento são cobertos em OrderActions e nos E2E do pedido direto.
+vi.mock('@/features/cart/DirectOrder', async () => {
+  const { createElement } = await import('react')
+  const { WhatsAppButton } = await import('@/features/contact/WhatsAppButton')
+  return {
+    DirectOrder: ({
+      message,
+      children,
+    }: {
+      message: string
+      children: import('react').ReactNode
+    }) => createElement(WhatsAppButton, { customText: message, children }),
+  }
+})
 
 describe('P3: approved section defaults captured before adaptation', () => {
   const defaults = {

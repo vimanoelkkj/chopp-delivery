@@ -1,16 +1,16 @@
 import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { CommercialPreviewContext } from '@/features/contact/CommercialPreviewContext'
-import { WhatsAppButton } from '@/features/contact/WhatsAppButton'
 import { Button } from '@/shared/ui/Button'
 import { useCart } from './CartContext'
 import type { CartLine } from './cart'
+import { DirectOrder } from './DirectOrder'
 import styles from './OrderActions.module.css'
 
 type OrderActionsProps = {
   /** Item + variante + preço em centavos (a quantidade vem do seletor). */
   line?: Omit<CartLine, 'quantity'>
   quantity: number
-  /** Mensagem do pedido direto (comportamento anterior, preservado). */
+  /** Contexto do pedido direto, preservado na reconferência. */
   directMessage: string
   /** Texto acessível que identifica o produto (ex.: "Brahma, Barril de 30 L"). */
   subject: string
@@ -21,7 +21,7 @@ type OrderActionsProps = {
 
 /**
  * "Adicionar ao pedido" (principal) e "Pedir só este pelo WhatsApp" (secundário).
- * Fora de um CartProvider, só existe o botão direto de antes.
+ * Fora de um CartProvider, só existe o pedido direto.
  */
 export function OrderActions({
   line,
@@ -39,9 +39,9 @@ export function OrderActions({
 
   if (!cart || !line)
     return (
-      <WhatsAppButton customText={directMessage} variant="gold" className={className}>
+      <DirectOrder line={line} quantity={quantity} message={directMessage} className={className}>
         {legacyLabel}
-      </WhatsAppButton>
+      </DirectOrder>
     )
 
   const add = () => {
@@ -76,7 +76,12 @@ export function OrderActions({
           <span className="visually-hidden">{` ${subject}`}</span>
         </span>
       </Button>
-      <WhatsAppButton customText={directMessage} variant="outline" className={styles.direct}>
+      <DirectOrder
+        line={line}
+        quantity={quantity}
+        message={directMessage}
+        className={styles.direct}
+      >
         <span>
           Pedir só este pelo{' '}
           <span className={styles.external}>
@@ -99,7 +104,7 @@ export function OrderActions({
           </span>
           <span className="visually-hidden">{` ${subject}`}</span>
         </span>
-      </WhatsAppButton>
+      </DirectOrder>
       <span className={styles.added} role="status">
         {added ? 'Adicionado ao pedido.' : ''}
       </span>

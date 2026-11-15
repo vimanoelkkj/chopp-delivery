@@ -247,12 +247,19 @@ test('aviso de maiores de 18 anos aparece no Hero e no rodapé, sem modal', asyn
   }
 })
 
-test('FAQ de pagamento não afirma formas nem taxas sem confirmação', async ({ page }) => {
+test('FAQ de pagamento preserva formas aprovadas e confirma condições no atendimento', async ({
+  page,
+}) => {
   await openLanding(page)
   await page.getByRole('button', { name: 'Quais as formas de pagamento?' }).click()
   const panel = page.getByRole('region', { name: 'Quais as formas de pagamento?' })
-  await expect(panel).toContainText('confirmação comercial')
-  await expect(panel).not.toContainText(/%|pix|crédito|débito/i)
+  await expect(panel).toContainText(
+    'Aceitamos Pix, dinheiro, cartão de crédito e cartão de débito.',
+  )
+  await expect(panel).toContainText(
+    'Eventuais condições ou acréscimos serão confirmados no atendimento antes da conclusão do pedido.',
+  )
+  await expect(panel).not.toContainText(/\d+(?:[.,]\d+)?\s*%/)
 })
 
 /** Decisão de produto: sem barra fixa de WhatsApp. O CTA do Hero e o de contato bastam. */
